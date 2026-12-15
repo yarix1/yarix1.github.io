@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مدیریت اقساط</title>
+<meta name="claude:search" content="ابزار فارسی و راست‌چین برای مدیریت اقساط ماهانه، هزینه‌های ثابت مثل شارژ ساختمان و درآمدهای ماهانه مثل سود بانکی، با تاریخ شمسی، یادآوری یک روز قبل از سررسید، نمودار سالانه، خروجی CSV و پشتیبان. ظاهر ساده و مناسب گوشی دارد. شبیه دفتر حساب یا اپ بودجه‌بندی.">
+<meta name="theme-color" content="#27487a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ec;--card:#fff;--ink:#1c2333;--mut:#68707f;--line:#e3e0d6;--acc:#27487a;--ok:#1d8559;--bad:#c0402e;--out:#d98a2b;--soft:#eef1f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161d;--card:#1b1f29;--ink:#e9eaf0;--mut:#98a0b1;--line:#2b303d;--acc:#86aee6;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#232938;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13161d;--card:#1b1f29;--ink:#e9eaf0;--mut:#98a0b1;--line:#2b303d;--acc:#86aee6;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#232938;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Vazirmatn,Tahoma,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:22px;font-weight:800;margin:0}
+h2{font-size:16px;font-weight:800;margin:0 0 10px}
+h3{font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.dan{color:var(--bad);border-color:var(--bad)}
+.hb{display:flex;gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{background:var(--soft);border-radius:10px;padding:8px 10px}
+.k small{display:block;color:var(--mut);font-size:12px}
+.k b{font-size:17px;font-weight:800}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.out{color:var(--out)}
+.yr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.yr b{font-size:16px}
+.rem{border:1px solid var(--out);background:var(--card);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.rem div+div{margin-top:2px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.sec h2{margin:0}
+.row{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.row .s{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:600;border-radius:8px;padding:0 8px;white-space:nowrap}
+.tag.done{background:rgba(29,133,89,.14);color:var(--ok)}
+.tag.late{background:rgba(192,64,46,.14);color:var(--bad)}
+.tag.wait{background:var(--soft);color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.empty{color:var(--mut);font-size:13px;padding:6px 2px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sh{background:var(--card);width:100%;max-width:640px;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+input:not([type=checkbox]),select{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:2px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px}
+.info span{color:var(--mut)}
+.sch{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);gap:8px}
+.sch label{margin:0;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.mc.late{border-color:var(--bad)}.mc.done{border-color:var(--ok);background:rgba(29,133,89,.08)}.mc.off{opacity:.35}
+.mc label{display:flex;justify-content:center;gap:6px;align-items:center;margin:4px 0 0;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;display:none}
+svg text{font-family:Vazirmatn,Tahoma,sans-serif;fill:var(--mut);font-size:10px}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:4px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px}
+@media print{header .hb,.rem button,.sec button,.sheet,#toast{display:none!important}body{background:#fff;color:#000}.card,.row{break-inside:avoid;border-color:#bbb}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>مدیریت اقساط</h1><div class="hb"><button onclick="openExport()">خروجی و پشتیبان</button><button onclick="printHint()">چاپ</button></div></header>
+<div id="rem"></div>
+<div id="sum"></div>
+<div id="chart"></div>
+<div id="lists"></div>
+</div>
+<div class="sheet" id="sheet" hidden onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const fy=n=>Number(n).toLocaleString('fa-IR',{useGrouping:false});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>+String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,٬،\s]/g,'');
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const dim=m=>m<=6?31:m<=11?30:29;
+const mlabel=k=>MN[k%12]+' '+fy(Math.floor(k/12));
+let S={items:[]};
+try{const r=JSON.parse(localStorage.getItem('aghsat')||'null');if(r&&r.items)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem('aghsat',JSON.stringify(S))}catch(e){}};
+function today(){const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());const g=t=>parseInt(p.find(x=>x.type===t).value);return{y:g('year'),m:g('month'),d:g('day')}}
+const T0=today(),CUR=T0.y*12+T0.m-1,TK=CUR*100+T0.d;
+let Y=T0.y,DY=T0.y,DL=null;
+const find=id=>S.items.find(x=>x.id===id);
+const act=(it,k)=>k>=it.start&&(it.n==null||k<it.start+it.n);
+const dueKey=(it,k)=>k*100+Math.min(it.day,dim(k%12+1));
+const st=(it,k)=>it.paid[k]?'done':dueKey(it,k)<TK?'late':'wait';
+const isOut=it=>it.type!=='inc';
+const monthsOf=(it,y)=>{const r=[];for(let m=0;m<12;m++){const k=y*12+m;if(act(it,k))r.push(k)}return r};
+const pcount=it=>Object.keys(it.paid).filter(k=>act(it,+k)).length;
+function calc(){let debt=0,mo=0,mi=0,late=0,py=0,ry=0;
+ for(const it of S.items){
+  if(it.type==='inst')for(let k=it.start;k<it.start+it.n;k++)if(!it.paid[k])debt+=it.amount;
+  if(act(it,CUR)&&!it.paid[CUR]){if(isOut(it))mo+=it.amount;else mi+=it.amount}
+  for(let k=it.start;k<=CUR&&(it.n==null||k<it.start+it.n);k++)if(st(it,k)==='late')late++;
+  for(const k of monthsOf(it,Y))if(it.paid[k]){if(isOut(it))py+=it.amount;else ry+=it.amount}
+ }
+ return{debt,mo,mi,late,py,ry}}
+function remHtml(){
+ const tm=T0.d<dim(T0.m)?CUR*100+T0.d+1:(CUR+1)*100+1,L=[];
+ for(const it of S.items)for(const k of [CUR,CUR+1])if(act(it,k)&&!it.paid[k]){const d=dueKey(it,k);if(d===TK||d===tm)L.push([it,d===TK?'امروز':'فردا'])}
+ let h=L.length?`<div class="rem"><b>یادآوری سررسید</b>${L.map(([it,w])=>`<div>${w}: ${esc(it.title)} (${fa(it.amount)})</div>`).join('')}</div>`:'';
+ if('Notification' in window&&Notification.permission==='default')h+=`<div style="margin-bottom:10px"><button onclick="askNotif()">فعال‌سازی اعلان مرورگر</button></div>`;
+ return h}
+function chartHtml(){
+ const out=[],inc=[];for(let m=0;m<12;m++){let o=0,i=0;for(const it of S.items){const k=Y*12+m;if(act(it,k)&&it.paid[k]){isOut(it)?o+=it.amount:i+=it.amount}}out.push(o);inc.push(i)}
+ const mx=Math.max(1,...out,...inc),W=360,H=170,P=8,bh=120,step=(W-2*P)/12;
+ let s='';for(let m=0;m<12;m++){const x=W-P-(m+1)*step+3,h1=out[m]/mx*bh,h2=inc[m]/mx*bh;
+  s+=`<rect x="${x}" y="${H-30-h1}" width="10" height="${h1}" rx="2" fill="var(--out)"/><rect x="${x+11}" y="${H-30-h2}" width="10" height="${h2}" rx="2" fill="var(--ok)"/><text x="${x+10}" y="${H-14}" text-anchor="middle">${fy(m+1)}</text>`}
+ return `<div class="card"><h2>نمودار سال ${fy(Y)}</h2><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="نمودار ماهانه پرداخت و دریافت"><line x1="${P}" x2="${W-P}" y1="${H-30}" y2="${H-30}" stroke="var(--line)"/><text x="${W-P}" y="12" text-anchor="end">بیشترین: ${fa(mx)}</text>${s}</svg><div class="leg"><span><i style="background:var(--out)"></i>پرداخت‌شده</span><span><i style="background:var(--ok)"></i>دریافت‌شده</span></div></div>`}
+function sumHtml(){const c=calc(),b=c.mi-c.mo;
+ return `<div class="card"><h2>این ماه (${MN[T0.m-1]})</h2><div class="g">
+ <div class="k"><small>مانده بدهی اقساط</small><b>${fa(c.debt)}</b></div>
+ <div class="k"><small>عقب‌افتاده</small><b class="${c.late?'bad':''}">${fa(c.late)} مورد</b></div>
+ <div class="k"><small>پرداخت باقی‌مانده</small><b class="out">${fa(c.mo)}</b></div>
+ <div class="k"><small>دریافت باقی‌مانده</small><b class="ok">${fa(c.mi)}</b></div>
+ <div class="k" style="grid-column:1/-1"><small>تراز باقی‌مانده این ماه</small><b class="${b<0?'bad':'ok'}">${fa(b)}</b></div></div></div>
+ <div class="card"><div class="yr"><button onclick="yearGo(-1)">‹</button><b>سال ${fy(Y)}</b><button onclick="yearGo(1)">›</button></div><div class="g">
+ <div class="k"><small>پرداخت‌شده در سال</small><b class="out">${fa(c.py)}</b></div>
+ <div class="k"><small>دریافت‌شده در سال</small><b class="ok">${fa(c.ry)}</b></div></div></div>`}
+function nextUnpaid(it){const e=it.n==null?CUR+1:it.start+it.n-1;for(let k=it.start;k<=e;k++)if(!it.paid[k])return k;return null}
+function rowHtml(it){
+ const nk=nextUnpaid(it);let tg='',sub='',bar='';
+ if(nk!=null){const s=st(it,nk);tg=`<span class="tag ${s}">${s==='late'?'عقب‌افتاده':(it.type==='inst'?'بعدی: ':'')+fy(it.day)+' '+MN[nk%12]}</span>`}else tg='<span class="tag done">تسویه</span>';
+ if(it.type==='inst'){const pc=pcount(it);sub=`${fa(it.n-pc)} قسط مانده از ${fa(it.n)} · هر قسط ${fa(it.amount)}`;bar=`<div class="bar"><i style="width:${pc/it.n*100}%"></i></div>`}
+ else{const w=it.type==='inc'?'دریافت':'پرداخت';sub=`${fa(it.amount)} · ${it.n===1?'یک‌باره':'هر ماه'} روز ${fa(it.day)}`;
+  if(act(it,CUR))sub+=` · این ماه: ${it.paid[CUR]?w+' شد':'منتظر'}`}
+ return `<button class="row" onclick="openDetail('${it.id}')"><div class="t"><span>${esc(it.title)}</span>${tg}</div><div class="s">${sub}</div>${bar}</button>`}
+const KT={inst:['اقساط','قسط جدید'],fixed:['هزینه‌های ثابت ماهانه','هزینه ثابت'],inc:['درآمدها','درآمد']};
+function listHtml(t){const L=S.items.filter(i=>i.type===t);
+ return `<div class="sec"><h2>${KT[t][0]}${L.length?' ('+fa(L.length)+')':''}</h2><button class="pri" onclick="openForm('${t}')">+ ${KT[t][1]}</button></div>${L.length?L.map(rowHtml).join(''):'<div class="empty">هنوز موردی ثبت نشده است.</div>'}`}
+function render(){$('#rem').innerHTML=remHtml();$('#sum').innerHTML=sumHtml();$('#chart').innerHTML=chartHtml();$('#lists').innerHTML=['inst','fixed','inc'].map(listHtml).join('')}
+function yearGo(d){Y+=d;render()}
+function sheet(h){$('#sh').innerHTML=h;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true;$('#sh').innerHTML=''}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function openDetail(id){DY=Y;renderDetail(id)}
+function renderDetail(id){const it=find(id);if(!it)return closeSheet();const sc=$('#sh').scrollTop,out=isOut(it),w=out?'پرداخت':'دریافت';
+ const sM=mlabel(it.start),eM=it.n==null?'نامحدود':mlabel(it.start+it.n-1);
+ let h=`<h2>${esc(it.title)}</h2><div class="info"><span>مبلغ</span><b>${fa(it.amount)}</b><span>شروع</span><b>${sM}</b><span>پایان</span><b>${eM}</b><span>روز سررسید</span><b>${fa(it.day)} هر ماه</b>`;
+ if(it.type==='inst'){const pc=pcount(it),nk=nextUnpaid(it);h+=`<span>پرداخت‌شده</span><b>${fa(pc)} قسط (${fa(pc*it.amount)})</b><span>مانده</span><b>${fa(it.n-pc)} قسط (${fa((it.n-pc)*it.amount)})</b><span>قسط بعدی</span><b>${nk==null?'—':fy(it.day)+' '+mlabel(nk)}</b></div><h3>جدول اقساط</h3>`;
+  for(let k=it.start;k<it.start+it.n;k++){const s=st(it,k);h+=`<div class="sch"><label><input type="checkbox" ${it.paid[k]?'checked':''} onchange="tog('${id}',${k})">${fa(k-it.start+1)}. ${mlabel(k)}</label><span class="tag ${s}">${fa(it.amount)}</span></div>`}}
+ else{const ms=monthsOf(it,DY),dn=ms.filter(k=>it.paid[k]).length;h+=`<span>${w} شده در ${fy(DY)}</span><b>${fa(dn)} ماه (${fa(dn*it.amount)})</b><span>باقی‌مانده سال</span><b>${fa(ms.length-dn)} ماه (${fa((ms.length-dn)*it.amount)})</b></div>
+  <div class="yr" style="margin-top:12px"><button onclick="dy('${id}',-1)">‹</button><b>سال ${fy(DY)}</b><button onclick="dy('${id}',1)">›</button></div><div class="mg">`;
+  for(let m=0;m<12;m++){const k=DY*12+m,a=act(it,k),s=a?st(it,k):'off';h+=`<div class="mc ${s}"><b>${MN[m]}</b><div>${a?fa(it.amount):'—'}</div>${a?`<label><input type="checkbox" ${it.paid[k]?'checked':''} onchange="tog('${id}',${k})">${it.paid[k]?w+' شد':'تیک بزنید'}</label>`:''}</div>`}
+  h+='</div>'}
+ h+=`<div class="acts"><button class="pri" onclick="openForm('${it.type}','${id}')">ویرایش</button><button class="dan" id="del" onclick="delIt('${id}')">حذف</button><button onclick="closeSheet()">بستن</button></div>`;
+ sheet(h);$('#sh').scrollTop=sc}
+function dy(id,d){DY+=d;renderDetail(id)}
+function tog(id,k){const it=find(id);if(it.paid[k])delete it.paid[k];else it.paid[k]=1;save();render();renderDetail(id)}
+function delIt(id){const b=$('#del');if(b.dataset.s){S.items=S.items.filter(x=>x.id!==id);save();render();closeSheet();return}b.dataset.s=1;b.textContent='حذف قطعی؟';setTimeout(()=>{if(b&&b.isConnected){delete b.dataset.s;b.textContent='حذف'}},3000)}
+function openForm(type,id){const it=id?find(id):null;const sy=it?Math.floor(it.start/12):T0.y,sm=it?it.start%12:T0.m-1;
+ let ys='';for(let y=Math.min(sy,T0.y-2);y<=Math.max(sy,T0.y+8);y++)ys+=`<option value="${y}" ${y===sy?'selected':''}>${fy(y)}</option>`;
+ const ms=MN.map((n,i)=>`<option value="${i}" ${i===sm?'selected':''}>${n}</option>`).join('');
+ sheet(`<h2>${it?'ویرایش':'افزودن'} ${KT[type][1]}</h2>
+ <label>عنوان<input id="f_t" value="${it?esc(it.title):''}"></label>
+ <label>${type==='inst'?'مبلغ هر قسط':'مبلغ ماهانه'}<input id="f_a" inputmode="numeric" value="${it?it.amount:''}"></label>
+ <div class="r2"><label>سال شروع<select id="f_y">${ys}</select></label><label>ماه شروع<select id="f_m">${ms}</select></label></div>
+ <div class="r2"><label>روز سررسید<input id="f_d" inputmode="numeric" value="${it?it.day:T0.d}"></label>
+ <label>${type==='inst'?'تعداد اقساط':'تعداد ماه (خالی = نامحدود)'}<input id="f_n" inputmode="numeric" value="${it&&it.n!=null?it.n:(type==='inst'?12:'')}"></label></div>
+ ${type==='inc'?`<label class="chk"><input type="checkbox" id="f_o" ${it&&it.n===1?'checked':''}> درآمد یک‌باره</label>`:''}
+ <div class="acts"><button class="pri" onclick="saveForm('${type}','${id||''}')">ذخیره</button><button onclick="${it?`renderDetail('${id}')`:'closeSheet()'}">انصراف</button></div>`)}
+function saveForm(type,id){
+ const title=$('#f_t').value.trim(),amount=num($('#f_a').value),day=Math.round(num($('#f_d').value)),nv=$('#f_n').value.trim();
+ let n=nv===''?null:Math.round(num(nv));if(type==='inc'&&$('#f_o').checked)n=1;
+ if(!title)return toast('عنوان را وارد کنید');
+ if(!(amount>0))return toast('مبلغ را درست وارد کنید');
+ if(!(day>=1&&day<=31))return toast('روز سررسید باید بین ۱ تا ۳۱ باشد');
+ if(n!=null&&!(n>=1))return toast('تعداد باید عدد مثبت باشد');
+ if(type==='inst'&&n==null)return toast('تعداد اقساط را وارد کنید');
+ const start=+$('#f_y').value*12+ +$('#f_m').value,it=id?find(id):null;
+ if(it)Object.assign(it,{title,amount,day,n,start});
+ else S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type,title,amount,day,n,start,paid:{}});
+ save();render();closeSheet();toast('ذخیره شد')}
+function printHint(){try{window.print()}catch(e){toast('چاپ در این دستگاه پشتیبانی نمی‌شود')}}
+function openExport(){sheet(`<h2>خروجی و پشتیبان</h2><div class="acts" style="margin-top:0">
+ <button class="pri" onclick="exCsv()">گزارش سال ${fy(Y)} (CSV برای اکسل)</button>
+ <button onclick="exJson()">ذخیره پشتیبان (JSON)</button></div>
+ <label style="margin-top:14px">بازیابی از فایل پشتیبان<input type="file" accept=".json,application/json" onchange="imp(this.files[0])"></label>
+ <div class="empty">${DL?'':'ذخیره فایل در این نمایش در دسترس نیست؛ صفحه را در مرورگر باز کنید.'} بازیابی، اطلاعات فعلی را جایگزین می‌کند.</div>
+ <div class="acts"><button onclick="closeSheet()">بستن</button></div>`)}
+async function dl(name,data){if(!DL)return toast('ذخیره فایل در این نمایش در دسترس نیست');try{await DL.save({filename:name,data});toast('فایل آماده شد')}catch(e){if(e&&e.code!=='declined')toast('ذخیره فایل ممکن نشد')}}
+function exJson(){dl('aghsat-backup.json',JSON.stringify(S))}
+function exCsv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',T={inst:'قسط',fixed:'هزینه ثابت',inc:'درآمد'},SN={done:'انجام شد',late:'عقب‌افتاده',wait:'در انتظار'};
+ const r=[['عنوان','نوع','ماه','روز سررسید','مبلغ','وضعیت'].map(q).join(',')];
+ for(const it of S.items)for(const k of monthsOf(it,Y))r.push([it.title,T[it.type],MN[k%12],it.day,it.amount,SN[st(it,k)]].map(q).join(','));
+ dl('aghsat-'+Y+'.csv','\ufeff'+r.join('\r\n'))}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;S={items:d.items};save();render();closeSheet();toast('بازیابی شد')}catch(e){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}
+function dueNow(){const tm=T0.d<dim(T0.m)?CUR*100+T0.d+1:(CUR+1)*100+1,L=[];for(const it of S.items)for(const k of [CUR,CUR+1])if(act(it,k)&&!it.paid[k]){const d=dueKey(it,k);if(d===TK||d===tm)L.push(it.title+(d===TK?' (امروز)':' (فردا)'))}return L}
+function notify(){try{const L=dueNow();if(L.length&&Notification.permission==='granted')new Notification('سررسید نزدیک است',{body:L.join('، ')})}catch(e){}}
+async function askNotif(){try{const p=await Notification.requestPermission();render();if(p==='granted')notify()}catch(e){toast('اعلان در این مرورگر پشتیبانی نمی‌شود')}}
+render();
+try{if('Notification' in window&&Notification.permission==='granted'){const k='aghsat-n-'+TK;if(!localStorage.getItem(k)){notify();localStorage.setItem(k,1)}}}catch(e){}
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+else DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:'saved'}}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
