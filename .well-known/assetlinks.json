@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.yarix1.twa",
+      "sha256_cert_fingerprints": [
+        "78:BF:56:B9:78:5A:D2:A9:F8:95:38:CB:80:4A:D5:E2:74:9A:5D:EF:44:00:26:B8:07:40:1D:D8:13:3A:12:F7"
+      ]
+    }
+  }
+]
