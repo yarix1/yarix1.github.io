@@ -70,18 +70,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
 svg text{font-family:Vazirmatn,Tahoma,sans-serif;fill:var(--mut);font-size:10px}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:4px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px}
+.locked .wrap{display:none}#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#lock[hidden]{display:none}.lc{width:100%;max-width:320px;text-align:center;display:grid;gap:10px}
 @media print{header .hb,.rem button,.sec button,.sheet,#toast{display:none!important}body{background:#fff;color:#000}.card,.row{break-inside:avoid;border-color:#bbb}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>مدیریت اقساط</h1><div class="hb"><button onclick="openExport()">خروجی و پشتیبان</button><button onclick="printHint()">چاپ</button></div></header>
+<header><h1>مدیریت اقساط</h1><div class="hb"><button onclick="openExport()">خروجی و پشتیبان</button><button onclick="printHint()">چاپ</button><button onclick="openLock()">قفل</button></div></header>
 <div id="rem"></div>
 <div id="sum"></div>
 <div id="chart"></div>
 <div id="lists"></div>
 </div>
 <div class="sheet" id="sheet" hidden onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
+<div id="lock" hidden><div class="lc"><h2>مدیریت اقساط</h2><input id="pin" type="password" inputmode="numeric" placeholder="رمز" onkeydown="if(event.key==='Enter')tryPin()"><button class="pri" onclick="tryPin()">ورود</button><button id="fp" hidden onclick="tryFp()">ورود با اثر انگشت</button><div id="lerr" class="bad"></div></div></div>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -102,17 +104,18 @@ const find=id=>S.items.find(x=>x.id===id);
 const act=(it,k)=>k>=it.start&&(it.n==null||k<it.start+it.n);
 const dueKey=(it,k)=>k*100+Math.min(it.day,dim(k%12+1));
 const st=(it,k)=>it.paid[k]?'done':dueKey(it,k)<TK?'late':'wait';
-const isOut=it=>it.type!=='inc';
+const isOut=it=>it.type==='inst'||it.type==='fixed';
 const monthsOf=(it,y)=>{const r=[];for(let m=0;m<12;m++){const k=y*12+m;if(act(it,k))r.push(k)}return r};
 const pcount=it=>Object.keys(it.paid).filter(k=>act(it,+k)).length;
-function calc(){let debt=0,mo=0,mi=0,late=0,py=0,ry=0;
+function calc(){let debt=0,mo=0,mi=0,late=0,py=0,ry=0,ti=0,tin=0;
  for(const it of S.items){
   if(it.type==='inst')for(let k=it.start;k<it.start+it.n;k++)if(!it.paid[k])debt+=it.amount;
   if(act(it,CUR)&&!it.paid[CUR]){if(isOut(it))mo+=it.amount;else mi+=it.amount}
+  if(act(it,CUR)){if(it.type==='inst')ti+=it.amount;if(!isOut(it))tin+=it.amount}
   for(let k=it.start;k<=CUR&&(it.n==null||k<it.start+it.n);k++)if(st(it,k)==='late')late++;
   for(const k of monthsOf(it,Y))if(it.paid[k]){if(isOut(it))py+=it.amount;else ry+=it.amount}
  }
- return{debt,mo,mi,late,py,ry}}
+ return{debt,mo,mi,late,py,ry,ti,tin}}
 function remHtml(){
  const tm=T0.d<dim(T0.m)?CUR*100+T0.d+1:(CUR+1)*100+1,L=[];
  for(const it of S.items)for(const k of [CUR,CUR+1])if(act(it,k)&&!it.paid[k]){const d=dueKey(it,k);if(d===TK||d===tm)L.push([it,d===TK?'امروز':'فردا'])}
@@ -129,6 +132,8 @@ function sumHtml(){const c=calc(),b=c.mi-c.mo;
  return `<div class="card"><h2>این ماه (${MN[T0.m-1]})</h2><div class="g">
  <div class="k"><small>مانده بدهی اقساط</small><b>${fa(c.debt)}</b></div>
  <div class="k"><small>عقب‌افتاده</small><b class="${c.late?'bad':''}">${fa(c.late)} مورد</b></div>
+ <div class="k"><small>جمع اقساط ماهانه</small><b class="out">${fa(c.ti)}</b></div>
+ <div class="k"><small>جمع درآمد ماهانه (با حقوق)</small><b class="ok">${fa(c.tin)}</b></div>
  <div class="k"><small>پرداخت باقی‌مانده</small><b class="out">${fa(c.mo)}</b></div>
  <div class="k"><small>دریافت باقی‌مانده</small><b class="ok">${fa(c.mi)}</b></div>
  <div class="k" style="grid-column:1/-1"><small>تراز باقی‌مانده این ماه</small><b class="${b<0?'bad':'ok'}">${fa(b)}</b></div></div></div>
@@ -140,13 +145,13 @@ function rowHtml(it){
  const nk=nextUnpaid(it);let tg='',sub='',bar='';
  if(nk!=null){const s=st(it,nk);tg=`<span class="tag ${s}">${s==='late'?'عقب‌افتاده':(it.type==='inst'?'بعدی: ':'')+fy(it.day)+' '+MN[nk%12]}</span>`}else tg='<span class="tag done">تسویه</span>';
  if(it.type==='inst'){const pc=pcount(it);sub=`${fa(it.n-pc)} قسط مانده از ${fa(it.n)} · هر قسط ${fa(it.amount)}`;bar=`<div class="bar"><i style="width:${pc/it.n*100}%"></i></div>`}
- else{const w=it.type==='inc'?'دریافت':'پرداخت';sub=`${fa(it.amount)} · ${it.n===1?'یک‌باره':'هر ماه'} روز ${fa(it.day)}`;
+ else{const w=isOut(it)?'پرداخت':'دریافت';sub=`${fa(it.amount)} · ${it.n===1?'یک‌باره':'هر ماه'} روز ${fa(it.day)}`;
   if(act(it,CUR))sub+=` · این ماه: ${it.paid[CUR]?w+' شد':'منتظر'}`}
  return `<button class="row" onclick="openDetail('${it.id}')"><div class="t"><span>${esc(it.title)}</span>${tg}</div><div class="s">${sub}</div>${bar}</button>`}
-const KT={inst:['اقساط','قسط جدید'],fixed:['هزینه‌های ثابت ماهانه','هزینه ثابت'],inc:['درآمدها','درآمد']};
+const KT={inst:['اقساط','قسط جدید'],fixed:['هزینه‌های ثابت ماهانه','هزینه ثابت'],sal:['حقوق ماهانه','حقوق'],inc:['درآمدها','درآمد']};
 function listHtml(t){const L=S.items.filter(i=>i.type===t);
- return `<div class="sec"><h2>${KT[t][0]}${L.length?' ('+fa(L.length)+')':''}</h2><button class="pri" onclick="openForm('${t}')">+ ${KT[t][1]}</button></div>${L.length?L.map(rowHtml).join(''):'<div class="empty">هنوز موردی ثبت نشده است.</div>'}`}
-function render(){$('#rem').innerHTML=remHtml();$('#sum').innerHTML=sumHtml();$('#chart').innerHTML=chartHtml();$('#lists').innerHTML=['inst','fixed','inc'].map(listHtml).join('')}
+ return `<div class="sec"><h2>${KT[t][0]}${L.length?' ('+fa(L.length)+')':''}${L.length?`<small style="color:var(--mut);font-weight:400;font-size:12px"> · جمع ماهانه ${fa(L.reduce((a,i)=>a+(act(i,CUR)?i.amount:0),0))}</small>`:''}</h2><button class="pri" onclick="openForm('${t}')">+ ${KT[t][1]}</button></div>${L.length?L.map(rowHtml).join(''):'<div class="empty">هنوز موردی ثبت نشده است.</div>'}`}
+function render(){$('#rem').innerHTML=remHtml();$('#sum').innerHTML=sumHtml();$('#chart').innerHTML=chartHtml();$('#lists').innerHTML=['inst','fixed','sal','inc'].map(listHtml).join('')}
 function yearGo(d){Y+=d;render()}
 function sheet(h){$('#sh').innerHTML=h;$('#sheet').hidden=false}
 function closeSheet(){$('#sheet').hidden=true;$('#sh').innerHTML=''}
@@ -170,7 +175,7 @@ function openForm(type,id){const it=id?find(id):null;const sy=it?Math.floor(it.s
  let ys='';for(let y=Math.min(sy,T0.y-2);y<=Math.max(sy,T0.y+8);y++)ys+=`<option value="${y}" ${y===sy?'selected':''}>${fy(y)}</option>`;
  const ms=MN.map((n,i)=>`<option value="${i}" ${i===sm?'selected':''}>${n}</option>`).join('');
  sheet(`<h2>${it?'ویرایش':'افزودن'} ${KT[type][1]}</h2>
- <label>عنوان<input id="f_t" value="${it?esc(it.title):''}"></label>
+ <label>عنوان<input id="f_t" value="${it?esc(it.title):(type==='sal'?'حقوق':'')}"></label>
  <label>${type==='inst'?'مبلغ هر قسط':'مبلغ ماهانه'}<input id="f_a" inputmode="numeric" value="${it?it.amount:''}"></label>
  <div class="r2"><label>سال شروع<select id="f_y">${ys}</select></label><label>ماه شروع<select id="f_m">${ms}</select></label></div>
  <div class="r2"><label>روز سررسید<input id="f_d" inputmode="numeric" value="${it?it.day:T0.d}"></label>
@@ -192,13 +197,14 @@ function saveForm(type,id){
 function printHint(){try{window.print()}catch(e){toast('چاپ در این دستگاه پشتیبانی نمی‌شود')}}
 function openExport(){sheet(`<h2>خروجی و پشتیبان</h2><div class="acts" style="margin-top:0">
  <button class="pri" onclick="exCsv()">گزارش سال ${fy(Y)} (CSV برای اکسل)</button>
- <button onclick="exJson()">ذخیره پشتیبان (JSON)</button></div>
+ <button onclick="exJson()">ذخیره پشتیبان (JSON)</button>
+ <button onclick="exIcs()">هشدار یک روز قبل سررسید (فایل تقویم)</button></div><div class="empty">فایل تقویم را باز کنید و در تقویم گوشی وارد کنید؛ برای هر سررسید یک روز قبل، ساعت ۹ صبح هشدار می‌دهد. بعد از ثبت مورد جدید یا گذشت چند ماه، دوباره بگیرید.</div>
  <label style="margin-top:14px">بازیابی از فایل پشتیبان<input type="file" accept=".json,application/json" onchange="imp(this.files[0])"></label>
  <div class="empty">${DL?'':'ذخیره فایل در این نمایش در دسترس نیست؛ صفحه را در مرورگر باز کنید.'} بازیابی، اطلاعات فعلی را جایگزین می‌کند.</div>
  <div class="acts"><button onclick="closeSheet()">بستن</button></div>`)}
 async function dl(name,data){if(!DL)return toast('ذخیره فایل در این نمایش در دسترس نیست');try{await DL.save({filename:name,data});toast('فایل آماده شد')}catch(e){if(e&&e.code!=='declined')toast('ذخیره فایل ممکن نشد')}}
 function exJson(){dl('aghsat-backup.json',JSON.stringify(S))}
-function exCsv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',T={inst:'قسط',fixed:'هزینه ثابت',inc:'درآمد'},SN={done:'انجام شد',late:'عقب‌افتاده',wait:'در انتظار'};
+function exCsv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',T={inst:'قسط',fixed:'هزینه ثابت',sal:'حقوق',inc:'درآمد'},SN={done:'انجام شد',late:'عقب‌افتاده',wait:'در انتظار'};
  const r=[['عنوان','نوع','ماه','روز سررسید','مبلغ','وضعیت'].map(q).join(',')];
  for(const it of S.items)for(const k of monthsOf(it,Y))r.push([it.title,T[it.type],MN[k%12],it.day,it.amount,SN[st(it,k)]].map(q).join(','));
  dl('aghsat-'+Y+'.csv','\ufeff'+r.join('\r\n'))}
@@ -206,7 +212,38 @@ function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=
 function dueNow(){const tm=T0.d<dim(T0.m)?CUR*100+T0.d+1:(CUR+1)*100+1,L=[];for(const it of S.items)for(const k of [CUR,CUR+1])if(act(it,k)&&!it.paid[k]){const d=dueKey(it,k);if(d===TK||d===tm)L.push(it.title+(d===TK?' (امروز)':' (فردا)'))}return L}
 function notify(){try{const L=dueNow();if(L.length&&Notification.permission==='granted')new Notification('سررسید نزدیک است',{body:L.join('، ')})}catch(e){}}
 async function askNotif(){try{const p=await Notification.requestPermission();render();if(p==='granted')notify()}catch(e){toast('اعلان در این مرورگر پشتیبانی نمی‌شود')}}
-render();
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.trunc(jy/33)*8+Math.trunc((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*Math.trunc(days/146097);days%=146097;if(days>36524){gy+=100*Math.trunc(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.trunc(days/1461);days%=1461;gy+=Math.trunc((days-1)/365);if(days>365)days=(days-1)%365;let gd=days+1;const v=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(;gm<13;gm++){if(gd<=v[gm])break;gd-=v[gm]}return[gy,gm,gd]}
+const p2=n=>String(n).padStart(2,'0');
+function exIcs(){const e=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,' ');
+ const n=new Date(),st=n.getUTCFullYear()+p2(n.getUTCMonth()+1)+p2(n.getUTCDate())+'T'+p2(n.getUTCHours())+p2(n.getUTCMinutes())+'00Z';
+ const ev=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aghsat//FA','CALSCALE:GREGORIAN'];let c=0;
+ for(const it of S.items)for(let k=CUR;k<=CUR+12;k++){if(!act(it,k)||it.paid[k]||dueKey(it,k)<TK)continue;
+  const d=Math.min(it.day,dim(k%12+1)),g=j2g(Math.floor(k/12),k%12+1,d),ds=g[0]+p2(g[1])+p2(g[2]),w=isOut(it)?'سررسید':'دریافت';
+  ev.push('BEGIN:VEVENT','UID:'+it.id+'-'+k+'@aghsat','DTSTAMP:'+st,'DTSTART:'+ds+'T090000','DTEND:'+ds+'T093000','SUMMARY:'+e(w+': '+it.title+' ('+fa(it.amount)+')'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e('یک روز تا '+w+' '+it.title),'TRIGGER:-P1D','END:VALARM','END:VEVENT');c++}
+ if(!c)return toast('سررسید پرداخت‌نشده‌ای برای ۱۲ ماه آینده پیدا نشد');
+ ev.push('END:VCALENDAR');dl('aghsat-reminders.ics',ev.join('\r\n'))}
+const LK='aghsat_lock';let LKD=null,tH=0;try{LKD=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const dg=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).trim();
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b))),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hp(p,salt){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p)))}
+function saveLk(){try{LKD?localStorage.setItem(LK,JSON.stringify(LKD)):localStorage.removeItem(LK)}catch(e){toast('ذخیره رمز ممکن نشد')}}
+function showLock(){document.body.classList.add('locked');$('#lock').hidden=false;$('#pin').value='';$('#lerr').textContent='';$('#fp').hidden=!(LKD&&LKD.cred);$('#pin').focus()}
+function unlock(){$('#lock').hidden=true;document.body.classList.remove('locked');render()}
+async function tryPin(){try{if(LKD&&await hp(dg($('#pin').value),LKD.salt)===LKD.hash)return unlock()}catch(e){}$('#lerr').textContent='رمز اشتباه است';$('#pin').value=''}
+async function tryFp(){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:b64d(LKD.cred),type:'public-key'}],userVerification:'required',timeout:60000}});unlock()}catch(e){$('#lerr').textContent='اثر انگشت تأیید نشد؛ رمز را وارد کنید'}}
+function openLock(){sheet(`<h2>قفل برنامه</h2>${LKD?`<div class="empty">قفل فعال است${LKD.cred?' (اثر انگشت هم فعال است)':''}.</div>`:''}
+ <label>${LKD?'رمز جدید':'رمز (حداقل ۴ رقم)'}<input id="np" type="password" inputmode="numeric"></label>
+ <label>تکرار رمز<input id="np2" type="password" inputmode="numeric"></label>
+ <div class="acts"><button class="pri" onclick="setPin()">${LKD?'تغییر رمز':'فعال‌سازی قفل'}</button>${LKD?`<button onclick="${LKD.cred?'offFp()':'onFp()'}">${LKD.cred?'غیرفعال‌سازی اثر انگشت':'فعال‌سازی اثر انگشت'}</button><button class="dan" onclick="offLock()">حذف قفل</button>`:''}<button onclick="closeSheet()">بستن</button></div>
+ <div class="empty">این قفل فقط جلوی دید دیگران را می‌گیرد و اطلاعات رمزگذاری نمی‌شوند. اگر رمز را فراموش کنید راه بازیابی نیست و باید داده‌های اپ پاک شود. حتماً پشتیبان بگیرید.</div>`)}
+async function setPin(){const a=dg($('#np').value),b=dg($('#np2').value);if(a.length<4)return toast('رمز باید حداقل ۴ کاراکتر باشد');if(a!==b)return toast('تکرار رمز یکی نیست');
+ const salt=hex(crypto.getRandomValues(new Uint8Array(8)));LKD={salt,hash:await hp(a,salt),cred:LKD?LKD.cred:null};saveLk();closeSheet();toast('قفل فعال شد')}
+async function onFp(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'مدیریت اقساط'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'aghsat',displayName:'aghsat'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});LKD.cred=b64e(c.rawId);saveLk();openLock();toast('اثر انگشت فعال شد')}catch(e){toast('فعال‌سازی اثر انگشت ممکن نشد؛ باید در اپ نصب‌شده باشید و قفل صفحه‌ی گوشی تنظیم باشد')}}
+function offFp(){LKD.cred=null;saveLk();openLock()}
+function offLock(){LKD=null;saveLk();closeSheet();toast('قفل حذف شد')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tH=Date.now();else if(LKD&&tH&&Date.now()-tH>30000)showLock()});
+if(LKD)showLock();else render();
 try{if('Notification' in window&&Notification.permission==='granted'){const k='aghsat-n-'+TK;if(!localStorage.getItem(k)){notify();localStorage.setItem(k,1)}}}catch(e){}
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 else DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:'saved'}}};
