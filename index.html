@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>مدیریت اقساط</title>
 <meta name="claude:search" content="ابزار فارسی و راست‌چین برای مدیریت اقساط ماهانه، هزینه‌های ثابت مثل شارژ ساختمان و درآمدهای ماهانه مثل سود بانکی، با تاریخ شمسی، یادآوری یک روز قبل از سررسید، نمودار سالانه، خروجی CSV و پشتیبان. ظاهر ساده و مناسب گوشی دارد. شبیه دفتر حساب یا اپ بودجه‌بندی.">
-<meta name="theme-color" content="#27487a">
+<meta name="theme-color" content="#f4f2ec"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,7 +14,7 @@
 :root{--bg:#f4f2ec;--card:#fff;--ink:#1c2333;--mut:#68707f;--line:#e3e0d6;--acc:#27487a;--ok:#1d8559;--bad:#c0402e;--out:#d98a2b;--soft:#eef1f6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161d;--card:#1b1f29;--ink:#e9eaf0;--mut:#98a0b1;--line:#2b303d;--acc:#86aee6;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#232938;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#13161d;--card:#1b1f29;--ink:#e9eaf0;--mut:#98a0b1;--line:#2b303d;--acc:#86aee6;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#232938;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#13161d;--card:#1b1f29;--ink:#e9eaf0;--mut:#98a0b1;--line:#2b303d;--acc:#86aee6;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#232938;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Vazirmatn,Tahoma,sans-serif}
@@ -24,9 +24,9 @@ h1{font-size:22px;font-weight:800;margin:0}
 h2{font-size:16px;font-weight:800;margin:0 0 10px}
 h3{font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 6px}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer}
-button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--onacc,#fff);border-color:var(--acc)}
 button.dan{color:var(--bad);border-color:var(--bad)}
-.hb{display:flex;gap:6px}
+.hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .k{background:var(--soft);border-radius:10px;padding:8px 10px}
@@ -72,18 +72,43 @@ svg text{font-family:Vazirmatn,Tahoma,sans-serif;fill:var(--mut);font-size:10px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px}
 .locked .wrap{display:none}#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#lock[hidden]{display:none}.lc{width:100%;max-width:320px;text-align:center;display:grid;gap:10px}
 @media print{header .hb,.rem button,.sec button,.sheet,#toast{display:none!important}body{background:#fff;color:#000}.card,.row{break-inside:avoid;border-color:#bbb}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--onacc:#0b1220}}
+:root[data-theme=dark]{--onacc:#0b1220}
+:root[data-theme=navy]{--bg:#0f1a33;--card:#172447;--ink:#e6ebf7;--mut:#9aa8c8;--line:#2a3b6b;--acc:#8fb2ff;--ok:#4cc38a;--bad:#f0806d;--out:#e8a54f;--soft:#1e2d58;--onacc:#0b1220;color-scheme:dark}
+:root[data-theme=blue]{--bg:#eaf1fb;--soft:#dce8f9;--line:#cbdaf0;--acc:#2f6fd0}
+:root[data-theme=purple]{--bg:#f1ecfa;--soft:#e6dcf6;--line:#dacdf0;--acc:#6d3fc0}
+:root[data-theme=pink]{--bg:#fcecf2;--soft:#f8dce8;--line:#efcbdb;--acc:#c93a76}
+:root[data-theme=orange]{--bg:#fdf1e4;--soft:#fae2c8;--line:#f0d3b4;--acc:#d2680f}
+:root[data-theme=green]{--bg:#e9f5ee;--soft:#d6ecdf;--line:#c4e2d1;--acc:#1f8a55}
+:root[data-theme=red]{--bg:#fbeaea;--soft:#f6d6d6;--line:#ecc4c4;--acc:#c23b3b}
+:root[data-theme=yellow]{--bg:#fcf6dc;--soft:#f6ebb8;--line:#ebdfa5;--acc:#9a7200}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:8px}.tabs button.on{background:var(--acc);color:var(--onacc,#fff);border-color:var(--acc)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{text-align:center;font-size:12px;color:var(--mut)}
+.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;border:0;border-radius:10px;background:var(--soft)}
+.cd.today{outline:2px solid var(--acc)}.dts{display:flex;gap:2px;justify-content:center;min-height:6px}
+.dt{display:inline-block;width:6px;height:6px;border-radius:50%}.dt.done{background:var(--ok)}.dt.late{background:var(--bad)}.dt.wait{background:var(--out)}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sw button{display:flex;align-items:center;gap:6px;justify-content:center;padding:6px 4px}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}.sw .on{border-color:var(--acc);outline:2px solid var(--acc)}
+html[data-style=glass] body{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 45%,var(--bg)),var(--bg) 55%,color-mix(in srgb,var(--acc) 28%,var(--bg)));background-attachment:fixed}
+html[data-style=glass] :is(.card,.row,.rem,.sh,.k,.cd,button){background:color-mix(in srgb,var(--card) 50%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+html[data-style=glass] button.pri,html[data-style=glass] .tabs button.on{background:var(--acc)}
+html[data-style=color] .card{background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+html[data-style=color] .k{background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+html[data-style=color] .row.inst{background:color-mix(in srgb,var(--out) 18%,var(--card))}
+html[data-style=color] .row.fixed{background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+html[data-style=color] .row.sal{background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+html[data-style=color] .row.inc{background:color-mix(in srgb,var(--acc) 18%,var(--card))}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>مدیریت اقساط</h1><div class="hb"><button onclick="openExport()">خروجی و پشتیبان</button><button onclick="printHint()">چاپ</button><button onclick="openLock()">قفل</button></div></header>
-<div id="rem"></div>
-<div id="sum"></div>
-<div id="chart"></div>
-<div id="lists"></div>
+<header><h1>مدیریت اقساط</h1><div class="hb"><button onclick="openTheme()">تم</button><button onclick="openExport()">خروجی و پشتیبان</button><button onclick="printHint()">چاپ</button><button onclick="openLock()">قفل</button></div></header>
+<nav class="tabs"><button id="tb_h" class="on" onclick="tab('h')">خانه</button><button id="tb_c" onclick="tab('c')">تقویم</button></nav>
+<div id="home"><div id="rem"></div><div id="sum"></div><div id="chart"></div><div id="ctl"></div><div id="lists"></div></div>
+<div id="calv" hidden></div>
 </div>
 <div class="sheet" id="sheet" hidden onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
-<div id="lock" hidden><div class="lc"><h2>مدیریت اقساط</h2><input id="pin" type="password" inputmode="numeric" placeholder="رمز" onkeydown="if(event.key==='Enter')tryPin()"><button class="pri" onclick="tryPin()">ورود</button><button id="fp" hidden onclick="tryFp()">ورود با اثر انگشت</button><div id="lerr" class="bad"></div></div></div>
+<div id="lock" hidden><div class="lc"><h2>مدیریت اقساط</h2><input id="pin" type="password" inputmode="numeric" placeholder="رمز" onkeydown="if(event.key==='Enter')tryPin()" oninput="autoPin()"><button class="pri" onclick="tryPin()">ورود</button><button id="fp" hidden onclick="tryFp()">ورود با اثر انگشت</button><div id="lerr" class="bad"></div></div></div>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -147,11 +172,11 @@ function rowHtml(it){
  if(it.type==='inst'){const pc=pcount(it);sub=`${fa(it.n-pc)} قسط مانده از ${fa(it.n)} · هر قسط ${fa(it.amount)}`;bar=`<div class="bar"><i style="width:${pc/it.n*100}%"></i></div>`}
  else{const w=isOut(it)?'پرداخت':'دریافت';sub=`${fa(it.amount)} · ${it.n===1?'یک‌باره':'هر ماه'} روز ${fa(it.day)}`;
   if(act(it,CUR))sub+=` · این ماه: ${it.paid[CUR]?w+' شد':'منتظر'}`}
- return `<button class="row" onclick="openDetail('${it.id}')"><div class="t"><span>${esc(it.title)}</span>${tg}</div><div class="s">${sub}</div>${bar}</button>`}
+ return `<button class="row ${it.type}" onclick="openDetail('${it.id}')"><div class="t"><span>${esc(it.title)}</span>${tg}</div><div class="s">${sub}</div>${bar}</button>`}
 const KT={inst:['اقساط','قسط جدید'],fixed:['هزینه‌های ثابت ماهانه','هزینه ثابت'],sal:['حقوق ماهانه','حقوق'],inc:['درآمدها','درآمد']};
-function listHtml(t){const L=S.items.filter(i=>i.type===t);
- return `<div class="sec"><h2>${KT[t][0]}${L.length?' ('+fa(L.length)+')':''}${L.length?`<small style="color:var(--mut);font-weight:400;font-size:12px"> · جمع ماهانه ${fa(L.reduce((a,i)=>a+(act(i,CUR)?i.amount:0),0))}</small>`:''}</h2><button class="pri" onclick="openForm('${t}')">+ ${KT[t][1]}</button></div>${L.length?L.map(rowHtml).join(''):'<div class="empty">هنوز موردی ثبت نشده است.</div>'}`}
-function render(){$('#rem').innerHTML=remHtml();$('#sum').innerHTML=sumHtml();$('#chart').innerHTML=chartHtml();$('#lists').innerHTML=['inst','fixed','sal','inc'].map(listHtml).join('')}
+function listHtml(t){const L=S.items.filter(i=>i.type===t),V=vis(t);
+ return `<div class="sec"><h2>${KT[t][0]}${L.length?' ('+fa(L.length)+')':''}${L.length?`<small style="color:var(--mut);font-weight:400;font-size:12px"> · جمع ماهانه ${fa(L.reduce((a,i)=>a+(act(i,CUR)?i.amount:0),0))}</small>`:''}</h2><button class="pri" onclick="openForm('${t}')">+ ${KT[t][1]}</button></div>${L.length?(V.length?V.map(rowHtml).join(''):'<div class="empty">موردی با این جستجو یا فیلتر پیدا نشد.</div>'):'<div class="empty">هنوز موردی ثبت نشده است.</div>'}`}
+function render(){$('#rem').innerHTML=remHtml();$('#sum').innerHTML=sumHtml();$('#chart').innerHTML=chartHtml();$('#ctl').innerHTML=ctlHtml();rl();$('#calv').innerHTML=calHtml()}
 function yearGo(d){Y+=d;render()}
 function sheet(h){$('#sh').innerHTML=h;$('#sheet').hidden=false}
 function closeSheet(){$('#sheet').hidden=true;$('#sh').innerHTML=''}
@@ -194,6 +219,29 @@ function saveForm(type,id){
  if(it)Object.assign(it,{title,amount,day,n,start});
  else S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type,title,amount,day,n,start,paid:{}});
  save();render();closeSheet();toast('ذخیره شد')}
+let SO='due',Q='',FL='all',CM=CUR;
+function vis(t){let L=S.items.filter(i=>i.type===t);const q=dg(Q).toLowerCase();
+ if(q)L=L.filter(i=>dg(i.title).toLowerCase().includes(q));
+ if(FL!=='all')L=L.filter(i=>{const k=nextUnpaid(i);return(k==null?'done':st(i,k))===FL});
+ const dk=i=>{const k=nextUnpaid(i);return k==null?1e9:dueKey(i,k)};
+ return L.sort(SO==='name'?(a,b)=>a.title.localeCompare(b.title,'fa'):SO==='amt'?(a,b)=>b.amount-a.amount:(a,b)=>dk(a)-dk(b))}
+function ctlHtml(){const o=(v,t,c)=>`<option value="${v}" ${c===v?'selected':''}>${t}</option>`;
+ return `<div class="card"><input id="q" type="search" placeholder="جستجو در عنوان‌ها…" value="${esc(Q)}" oninput="Q=this.value;rl()"><div class="r2" style="margin-top:8px"><label>مرتب‌سازی<select onchange="SO=this.value;rl()">${o('due','تاریخ سررسید',SO)}${o('name','نام',SO)}${o('amt','مبلغ (زیاد به کم)',SO)}</select></label><label>فیلتر<select onchange="FL=this.value;rl()">${o('all','همه',FL)}${o('late','عقب‌افتاده',FL)}${o('wait','در انتظار',FL)}${o('done','تسویه‌شده',FL)}</select></label></div></div>`}
+function rl(){$('#lists').innerHTML=['inst','fixed','sal','inc'].map(listHtml).join('')}
+function tab(t){$('#home').hidden=t!=='h';$('#calv').hidden=t!=='c';$('#tb_h').classList.toggle('on',t==='h');$('#tb_c').classList.toggle('on',t==='c')}
+const dayItems=(k,d)=>S.items.filter(it=>act(it,k)&&Math.min(it.day,dim(k%12+1))===d);
+function calGo(d){CM=d?CM+d:CUR;render()}
+function calHtml(){const m=CM%12,g=j2g(Math.floor(CM/12),m+1,1),w=(new Date(g[0],g[1]-1,g[2]).getDay()+1)%7;
+ let c=['ش','ی','د','س','چ','پ','ج'].map(x=>`<div class="wd">${x}</div>`).join('')+'<span></span>'.repeat(w);
+ for(let d=1;d<=dim(m+1);d++){const L=dayItems(CM,d);c+=`<button class="cd${CM===CUR&&d===T0.d?' today':''}" onclick="openDay(${d})"><b>${fy(d)}</b><div class="dts">${L.slice(0,4).map(it=>`<i class="dt ${st(it,CM)}"></i>`).join('')}</div></button>`}
+ return `<div class="card"><div class="yr"><button onclick="calGo(-1)">‹</button><b>${mlabel(CM)}</b><button onclick="calGo(1)">›</button></div><div class="cg">${c}</div><div class="leg"><span><i class="dt done"></i>انجام‌شده</span><span><i class="dt late"></i>عقب‌افتاده</span><span><i class="dt wait"></i>در انتظار</span></div><div class="acts"><button onclick="calGo(0)">امروز</button></div></div>`}
+function openDay(d){const L=dayItems(CM,d),TL={inst:'قسط',fixed:'هزینه ثابت',sal:'حقوق',inc:'درآمد'};
+ sheet(`<h2>${fy(d)} ${mlabel(CM)}</h2>${L.length?L.map(it=>{const s=st(it,CM);return `<button class="row ${it.type}" onclick="openDetail('${it.id}')"><div class="t"><span>${esc(it.title)}</span><span class="tag ${s}">${s==='done'?(isOut(it)?'پرداخت شد':'دریافت شد'):s==='late'?'عقب‌افتاده':'در انتظار'}</span></div><div class="s">${TL[it.type]} · ${fa(it.amount)}</div></button>`}).join(''):'<div class="empty">موردی در این روز نیست.</div>'}<div class="acts"><button onclick="closeSheet()">بستن</button></div>`)}
+const TH=[['auto','خودکار','linear-gradient(135deg,#fff 50%,#13161d 50%)'],['light','روشن','#f4f2ec'],['dark','تاریک','#13161d'],['blue','آبی','#2f6fd0'],['navy','سرمه‌ای','#16264d'],['purple','بنفش','#6d3fc0'],['pink','صورتی','#c93a76'],['orange','نارنجی','#d2680f'],['green','سبز','#1f8a55'],['red','قرمز','#c23b3b'],['yellow','زرد','#d9a600']];
+const SY=[['flat','ساده'],['glass','شیشه‌ای'],['color','باکس رنگی']];
+let UI={t:'auto',s:'flat'};try{Object.assign(UI,JSON.parse(localStorage.getItem('aghsat_ui')||'{}'))}catch(e){}
+function applyUI(){const r=document.documentElement;UI.t==='auto'?r.removeAttribute('data-theme'):r.dataset.theme=UI.t;r.dataset.style=UI.s;try{localStorage.setItem('aghsat_ui',JSON.stringify(UI))}catch(e){}document.querySelector('meta[name=theme-color]').content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#f4f2ec'}
+function openTheme(){sheet(`<h2>تم و ظاهر</h2><h3>رنگ</h3><div class="sw">${TH.map(([v,n,c])=>`<button class="${UI.t===v?'on':''}" onclick="UI.t='${v}';applyUI();openTheme()"><i style="background:${c}"></i>${n}</button>`).join('')}</div><h3>سبک</h3><div class="sw">${SY.map(([v,n])=>`<button class="${UI.s===v?'on':''}" onclick="UI.s='${v}';applyUI();openTheme()">${n}</button>`).join('')}</div><div class="acts"><button onclick="closeSheet()">بستن</button></div>`)}
 function printHint(){try{window.print()}catch(e){toast('چاپ در این دستگاه پشتیبانی نمی‌شود')}}
 function openExport(){sheet(`<h2>خروجی و پشتیبان</h2><div class="acts" style="margin-top:0">
  <button class="pri" onclick="exCsv()">گزارش سال ${fy(Y)} (CSV برای اکسل)</button>
@@ -228,10 +276,11 @@ const dg=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-�
 const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b))),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function hp(p,salt){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p)))}
 function saveLk(){try{LKD?localStorage.setItem(LK,JSON.stringify(LKD)):localStorage.removeItem(LK)}catch(e){toast('ذخیره رمز ممکن نشد')}}
-function showLock(){document.body.classList.add('locked');$('#lock').hidden=false;$('#pin').value='';$('#lerr').textContent='';$('#fp').hidden=!(LKD&&LKD.cred);$('#pin').focus()}
+function showLock(){document.body.classList.add('locked');$('#lock').hidden=false;$('#pin').value='';$('#lerr').textContent='';$('#fp').hidden=!(LKD&&LKD.cred);if(LKD&&LKD.cred)setTimeout(tryFp,350);else $('#pin').focus()}
 function unlock(){$('#lock').hidden=true;document.body.classList.remove('locked');render()}
 async function tryPin(){try{if(LKD&&await hp(dg($('#pin').value),LKD.salt)===LKD.hash)return unlock()}catch(e){}$('#lerr').textContent='رمز اشتباه است';$('#pin').value=''}
-async function tryFp(){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:b64d(LKD.cred),type:'public-key'}],userVerification:'required',timeout:60000}});unlock()}catch(e){$('#lerr').textContent='اثر انگشت تأیید نشد؛ رمز را وارد کنید'}}
+let fpB=0;async function tryFp(){if(fpB)return;fpB=1;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{id:b64d(LKD.cred),type:'public-key'}],userVerification:'required',timeout:60000}});unlock()}catch(e){$('#lerr').textContent='اثر انگشت تأیید نشد؛ رمز را وارد کنید'}fpB=0}
+async function autoPin(){const v=dg($('#pin').value);if(v.length<4||!LKD)return;try{if(await hp(v,LKD.salt)===LKD.hash)unlock()}catch(e){}}
 function openLock(){sheet(`<h2>قفل برنامه</h2>${LKD?`<div class="empty">قفل فعال است${LKD.cred?' (اثر انگشت هم فعال است)':''}.</div>`:''}
  <label>${LKD?'رمز جدید':'رمز (حداقل ۴ رقم)'}<input id="np" type="password" inputmode="numeric"></label>
  <label>تکرار رمز<input id="np2" type="password" inputmode="numeric"></label>
@@ -243,7 +292,7 @@ async function onFp(){try{const c=await navigator.credentials.create({publicKey:
 function offFp(){LKD.cred=null;saveLk();openLock()}
 function offLock(){LKD=null;saveLk();closeSheet();toast('قفل حذف شد')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tH=Date.now();else if(LKD&&tH&&Date.now()-tH>30000)showLock()});
-if(LKD)showLock();else render();
+applyUI();if(LKD)showLock();else render();
 try{if('Notification' in window&&Notification.permission==='granted'){const k='aghsat-n-'+TK;if(!localStorage.getItem(k)){notify();localStorage.setItem(k,1)}}}catch(e){}
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 else DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:'saved'}}};
