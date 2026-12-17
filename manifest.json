@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": " قسطینو ",
+  "name": "قسطینو",
   "short_name": "قسطینو",
-  "description": " مدیریت هوشمند اقساط و پرداخت ",
+  "description": "قسطینو؛ مدیریت اقساط، هزینه‌های ثابت و درآمدهای ماهانه",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,10 +10,28 @@
   "dir": "rtl",
   "lang": "fa",
   "background_color": "#f4f2ec",
-  "theme_color": "#27487a",
+  "theme_color": "#0b3d9e",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone"
   ]
 }
